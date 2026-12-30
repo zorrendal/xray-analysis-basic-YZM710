@@ -39,6 +39,8 @@ section{border:1px solid #35586e88;border-radius:18px;padding:22px;background:#0
 input[type=password],input[type=text],textarea{width:100%;padding:11px;font:inherit;background:var(--film);color:var(--ink);border:1px solid #2c5068;border-radius:10px}
 a{color:var(--blue)}button{border-radius:99px;color:#04121c}button.alt{color:var(--blue)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.course-label{color:var(--blue);font-size:.9rem;font-weight:600;letter-spacing:.04em}
 #gear{font-size:1.5rem;line-height:1;padding:10px 13px}
 nav{display:flex;gap:8px;grid-column:1/-1}nav button{background:#12283a;color:#d7e8ef;border-color:#466579;transition:background .15s ease,border-color .15s ease}
 nav button:hover{background:#1b394f;border-color:#63879b}
@@ -60,7 +62,7 @@ main{position:relative;z-index:1}
 </head>
 <body>
 <main>
-<header><div class="top"><h1>Akciğer Filmi Asistanı</h1><button class="alt" id="gear" aria-label="Ayarlar" title="Ayarlar">⚙</button></div>
+<header><div class="top"><h1>Akciğer Filmi Asistanı</h1><div class="top-actions"><span class="course-label">YZM710 - 6067052</span><button class="alt" id="gear" aria-label="Ayarlar" title="Ayarlar">⚙</button></div></div>
 <p><strong>Araştırma ve eğitim amaçlıdır, tanı koymaz.</strong> Model bulguları kaçırabilir; “normal” görünen sonuç hastalık olmadığını göstermez. Filmi mutlaka bir hekim değerlendirmelidir.</p></header>
 <nav><button id="nav1" aria-current="page">Film ve analiz</button><button id="nav2">Sonuçlar</button></nav>
 <div class="page" id="p1">
