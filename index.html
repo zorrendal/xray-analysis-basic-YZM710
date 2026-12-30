@@ -41,7 +41,11 @@ a{color:var(--blue)}button{border-radius:99px;color:#04121c}button.alt{color:var
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .top-actions{display:flex;align-items:center;gap:10px}
 .course-label{color:var(--blue);font-size:.9rem;font-weight:600;letter-spacing:.04em}
-#gear{font-size:1.5rem;line-height:1;padding:10px 13px}
+#gear{position:relative;font-size:1.5rem;line-height:1;padding:10px 13px}
+#gear[data-hint]:not([data-hint=""]):hover::after,#gear[data-hint]:not([data-hint=""]):focus-visible::after,#gear.onboarding::after{content:attr(data-hint);position:absolute;z-index:20;top:calc(100% + 8px);right:0;width:min(280px,calc(100vw - 32px));padding:9px 11px;text-align:left;font-size:.85rem;line-height:1.45;white-space:normal;color:var(--ink);background:var(--card);border:1px solid #466579;border-radius:10px;box-shadow:0 8px 24px #0009;pointer-events:none}
+#token-shade{position:fixed;inset:0;z-index:2;background:rgba(0,0,0,.5);pointer-events:none}
+#gear.onboarding{z-index:3;box-shadow:0 0 0 3px #4cc9e844,0 0 18px #4cc9e866;animation:gear-attention 1.4s ease-in-out 3}
+@keyframes gear-attention{50%{transform:scale(1.08);box-shadow:0 0 0 6px #4cc9e822,0 0 28px #4cc9e8cc}}
 nav{display:flex;gap:8px;grid-column:1/-1}nav button{background:#12283a;color:#d7e8ef;border-color:#466579;transition:background .15s ease,border-color .15s ease}
 nav button:hover{background:#1b394f;border-color:#63879b}
 nav button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
@@ -56,12 +60,13 @@ main{position:relative;z-index:1}
 #shot.scan::before{background:repeating-linear-gradient(90deg,#4cc9e833 0 1px,transparent 1px 32px),repeating-linear-gradient(#4cc9e833 0 1px,transparent 1px 32px)}
 #shot.scan::after{background:linear-gradient(transparent,#4cc9e855 85%,#c4f4ff 99%,transparent) 0 0/100% 35% no-repeat;animation:scan 1.8s ease-in-out infinite alternate}
 @keyframes scan{from{background-position:0 -10%}to{background-position:0 110%}}
-@media(prefers-reduced-motion:reduce){#shot.scan::after{animation:none}}
+@media(prefers-reduced-motion:reduce){#shot.scan::after,#gear.onboarding{animation:none}}
 #over img{max-width:100%;max-height:560px}#over svg{position:absolute;inset:0;width:100%;height:100%;max-width:none;background:none}
 </style>
 </head>
 <body>
 <main>
+<div id="token-shade" hidden aria-hidden="true"></div>
 <header><div class="top"><h1>Akciğer Filmi Asistanı</h1><div class="top-actions"><span class="course-label">YZM710 - 6067052</span><button class="alt" id="gear" aria-label="Ayarlar" title="Ayarlar">⚙</button></div></div>
 <p><strong>Araştırma ve eğitim amaçlıdır, tanı koymaz.</strong> Model bulguları kaçırabilir; “normal” görünen sonuç hastalık olmadığını göstermez. Filmi mutlaka bir hekim değerlendirmelidir.</p></header>
 <nav><button id="nav1" aria-current="page">Film ve analiz</button><button id="nav2">Sonuçlar</button></nav>
@@ -116,6 +121,28 @@ let image = null;
 
 let saved = "";
 try { saved = localStorage.getItem("hf") || ""; } catch {}
+let onboardingTimer = null;
+function dismissTokenOnboarding() {
+  $("token-shade").hidden = true;
+  $("gear").classList.remove("onboarding");
+  document.removeEventListener("click", dismissTokenOnboarding);
+  if (onboardingTimer !== null) clearTimeout(onboardingTimer);
+}
+function updateGearHint() {
+  let hasToken = false;
+  try { hasToken = Boolean(localStorage.getItem("hf")); } catch {}
+  const hint = hasToken ? "" : "Token kayıtlı değil. Analiz için Ayarlar'dan token ekleyin.";
+  $("gear").dataset.hint = hint;
+  $("gear").title = hasToken ? "Ayarlar" : "";
+  if (hasToken) dismissTokenOnboarding();
+}
+updateGearHint();
+if ($("gear").dataset.hint) {
+  $("token-shade").hidden = false;
+  $("gear").classList.add("onboarding");
+  document.addEventListener("click", dismissTokenOnboarding, {once:true});
+  onboardingTimer = setTimeout(dismissTokenOnboarding, 3000);
+}
 const openSettings = () => { $("token").value = ""; $("token").placeholder = saved ? "Kayıtlı. Değiştirmek için yenisini yazın" : "hf_..."; $("sm").textContent = ""; $("settings").showModal(); };
 $("gear").onclick = openSettings;
 $("close").onclick = () => $("settings").close();
@@ -123,6 +150,7 @@ function store(v) {
   saved = v;
   try { v ? localStorage.setItem("hf", v) : localStorage.removeItem("hf"); $("sm").textContent = v ? "Kaydedildi." : "Silindi."; }
   catch { $("sm").textContent = "Tarayıcı kalıcı kayda izin vermiyor; yalnızca bu oturumda geçerli."; }
+  updateGearHint();
 }
 $("save").onclick = () => {
   const v = $("token").value.trim();
