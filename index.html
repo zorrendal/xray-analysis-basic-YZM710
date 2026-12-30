@@ -35,10 +35,14 @@ header p{max-width:70ch;font-size:1.05rem}
 label{line-height:1.6}
 .note{font-size:.95rem;line-height:1.6}
 section{border:1px solid #35586e88;border-radius:18px;padding:22px;background:#0a1824bf;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 36px #0006}
-.film{border-radius:12px;border:1px dashed #2c5068}
+.film{border-radius:12px;border:1px dashed #2c5068;cursor:pointer}
+.film[role=button]:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 input[type=password],input[type=text],textarea{width:100%;padding:11px;font:inherit;background:var(--film);color:var(--ink);border:1px solid #2c5068;border-radius:10px}
 a{color:var(--blue)}button{border-radius:99px;color:#04121c}button.alt{color:var(--blue)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.home-logo{width:42px;height:42px;flex:0 0 42px;padding:0;border:1px solid #78e1f4;border-radius:13px;background:linear-gradient(145deg,#4cc9e8,#1b7397);color:#04121c;font-size:.85rem;font-weight:700;letter-spacing:-.06em;box-shadow:0 4px 16px #4cc9e844}
+.home-logo:hover{filter:brightness(1.12)}
 .top-actions{display:flex;align-items:center;gap:10px}
 .course-label{color:var(--blue);font-size:.9rem;font-weight:600;letter-spacing:.04em}
 #gear{position:relative;font-size:1.5rem;line-height:1;padding:10px 13px}
@@ -51,6 +55,10 @@ nav button:hover{background:#1b394f;border-color:#63879b}
 nav button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
 nav button[aria-current=page]{background:var(--blue);color:#04121c;border-color:var(--blue)}
 .page{display:contents}
+#p2.page{display:grid;grid-column:1/-1;grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:16px;align-items:start}
+#p2 #mapBox{grid-column:2;grid-row:1/span 2}
+#p2 #detailBox{grid-column:1;grid-row:2}
+@media(max-width:640px){#p2.page{grid-template-columns:minmax(0,1fr)}#p2 #detailBox{grid-column:1;grid-row:2}#p2 #mapBox{grid-column:1;grid-row:3}}
 dialog{background:var(--card);color:var(--ink);border:1px solid #2c5068;border-radius:18px;padding:22px;width:min(440px,92vw)}
 dialog::backdrop{background:#02080ecc;backdrop-filter:blur(4px)}
 #bg,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#bg{z-index:0}#fx{z-index:9;display:none}
@@ -67,13 +75,13 @@ main{position:relative;z-index:1}
 <body>
 <main>
 <div id="token-shade" hidden aria-hidden="true"></div>
-<header><div class="top"><h1>Akciğer Filmi Asistanı</h1><div class="top-actions"><span class="course-label">YZM710 - 6067052</span><button class="alt" id="gear" aria-label="Ayarlar" title="Ayarlar">⚙</button></div></div>
+<header><div class="top"><div class="brand"><button type="button" class="home-logo" id="home" aria-label="Ana sayfaya dön ve içeriği temizle" title="Ana sayfa ve temizle">XR</button><h1>Akciğer Filmi Asistanı</h1></div><div class="top-actions"><span class="course-label">YZM710 - 6067052</span><button class="alt" id="gear" aria-label="Ayarlar" title="Ayarlar">⚙</button></div></div>
 <p><strong>Araştırma ve eğitim amaçlıdır, tanı koymaz.</strong> Model bulguları kaçırabilir; “normal” görünen sonuç hastalık olmadığını göstermez. Filmi mutlaka bir hekim değerlendirmelidir.</p></header>
 <nav><button id="nav1" aria-current="page">Film ve analiz</button><button id="nav2">Sonuçlar</button></nav>
 <div class="page" id="p1">
 
 <section><h2>1. Filmi yükleyin</h2>
-<div class="film" id="drop"><span id="hint">PNG veya JPG filmi buraya sürükleyin<br>ya da aşağıdan seçin</span><div id="shot"><img id="img" alt="Yüklenen akciğer filmi" hidden></div></div>
+<div class="film" id="drop" role="button" tabindex="0" aria-label="PNG veya JPG filmi seçin ya da sürükleyin"><span id="hint">PNG veya JPG filmi buraya sürükleyin<br>ya da aşağıdan seçin</span><div id="shot"><img id="img" alt="Yüklenen akciğer filmi" hidden></div></div>
 <input type="file" id="file" accept="image/png,image/jpeg" aria-label="Film seç">
 <label>Parlaklık <input type="range" id="br" min="50" max="180" value="100"></label>
 <label>Kontrast <input type="range" id="co" min="50" max="200" value="100"></label>
@@ -103,7 +111,7 @@ main{position:relative;z-index:1}
 <canvas id="fx" aria-hidden="true"></canvas>
 <dialog id="settings" aria-labelledby="st"><h2 id="st">Ayarlar</h2>
 <label>Hugging Face API anahtarı<input type="password" id="token" placeholder="hf_..." autocomplete="off"></label>
-<p class="note">Read-Only anahtar yeterlidir. <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Anahtar alın</a>. Bu tarayıcıda saklanır; ortak bilgisayarda işiniz bitince silin.</p>
+<p class="note">Read-Only anahtar yeterlidir. <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Anahtar alın</a>. Bu tarayıcıda saklanır; ortak bilgisayarda işiniz bitince silin.<br>YZM710 Yapay Zeka ve Kişisel Tıp Dersi kapsamında hazırlanmıştır. 6067052</p>
 <button id="save">Kaydet</button> <button class="alt" id="del">Sil</button> <button class="alt" id="close">Kapat</button>
 <p id="sm" role="status"></p></dialog>
 <script type="module">
@@ -117,7 +125,7 @@ Keys: "ozet" (2 simple sentences for a non-doctor), "akciger", "plevra", "kalp",
 Each of the last five is {"durum": one of "normal","anormal","belirsiz", "aciklama": short plain sentence}.
 Also "bolgeler": array of lung zones with an abnormality, chosen only from ${Object.keys(ZONES).join(", ")} (sag = patient's right, sol = patient's left). Use [] if none.
 Keep keys, durum values and zone names exactly as written. Write ozet and aciklama in Turkish.`;
-let image = null;
+let image = null, analysisEpoch = 0, analyzing = false;
 
 let saved = "";
 try { saved = localStorage.getItem("hf") || ""; } catch {}
@@ -292,6 +300,7 @@ function go(n) {
   });
 }
 $("tog").onchange = () => $("marks").style.display = $("tog").checked ? "" : "none";
+$("home").onclick = () => location.reload();
 $("nav1").onclick = () => go(1);
 $("nav2").onclick = () => go(2);
 
@@ -317,6 +326,10 @@ function load(f) {
   im.src = URL.createObjectURL(f);
 }
 $("file").onchange = e => load(e.target.files[0]);
+$("drop").onclick = () => $("file").click();
+$("drop").onkeydown = e => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); }
+};
 $("drop").ondragover = e => e.preventDefault();
 $("drop").ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
 for (const id of ["br","co","inv"]) $(id).oninput = () =>
